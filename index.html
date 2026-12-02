@@ -397,6 +397,13 @@ main { max-width: 1480px; margin: 0 auto; padding: 0 28px 80px; }
 
 /* ── INVENTARIO SALE MOSTRA ─────────────────────────── */
 .inv-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.inv-sync { margin-top: 12px; max-width: 900px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap; background: var(--white); border-left: 3px solid var(--dark);
+  border-radius: 8px; padding: 10px 12px 10px 14px; font-size: 12.5px; color: var(--dark2); line-height: 1.45; box-shadow: var(--shadow); }
+.inv-sync span { flex: 1; min-width: 220px; }
+.inv-sync .btn { height: 34px; padding: 0 14px; font-size: 12.5px; }
+.inv-sync.on { border-left-color: var(--green); }
+.inv-sync.on i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; background: var(--green); margin-right: 8px; vertical-align: 1px; }
+.inv-sync.err { border-left-color: var(--red); }
 .inv-tools .btn { height: 36px; padding: 0 14px; font-size: 12.5px; cursor: pointer; }
 .inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 14px; margin-top: 18px; }
 .inv-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; cursor: pointer; transition: transform .2s, box-shadow .2s; }
@@ -795,8 +802,8 @@ main { max-width: 1480px; margin: 0 auto; padding: 0 28px 80px; }
 <div class="toast" id="toast"></div>
 
 <!-- ?v= cambia a ogni pubblicazione (pubblica.sh): i browser riscaricano il listino aggiornato -->
-<script src="data.js?v=1796226060"></script>
-<script src="promo.js?v=1796226060"></script>
+<script src="data.js?v=1796226404"></script>
+<script src="promo.js?v=1796226404"></script>
 <script>
 'use strict';
 const D = window.FIMA;
@@ -1857,9 +1864,18 @@ async function exportPromoPdf(btn, sel) {
 }
 
 // ── INVENTARIO: i campioni che ogni cliente ha in sala mostra ──
-// salvato in questo browser (fima_inv_v1); con "Scarica backup" / "Carica backup" si porta su un altro computer o telefono
+// copia in questo browser (fima_inv_v1); con l'accesso Google cloud.js lo tiene uguale su PC e telefono
 let INV = lsGet('fima_inv_v1', []);
-function saveInv() { lsSet('fima_inv_v1', INV); }
+function saveInv() { lsSet('fima_inv_v1', INV); if (window.Cloud) Cloud.push(); }
+// cloud.js: arrivato qualcosa da un altro dispositivo, o cambiato lo stato del collegamento
+function invRemote() { if (route.startsWith('inventario')) drawInv(); }
+function invSyncBar() {
+  const s = window.Cloud ? Cloud.info() : { state: 'off' };
+  if (s.state === 'on') return `<div class="inv-sync on"><span><i></i>Sincronizzato con <b>${esc(s.email)}</b>: uguale su PC e telefono</span><button class="btn btn-ghost" onclick="Cloud.logout()">Esci</button></div>`;
+  if (s.state === 'loading') return `<div class="inv-sync"><span>Collegamento all'inventario online…</span></div>`;
+  if (s.state === 'error') return `<div class="inv-sync err"><span>Sincronizzazione non riuscita: ${esc(s.err)}. L'inventario resta salvato in questo browser.</span><button class="btn btn-dark" onclick="Cloud.retry()">Riprova</button></div>`;
+  return `<div class="inv-sync"><span>${s.state === 'login' ? 'Accesso scaduto: accedi di nuovo' : 'Accedi con Google'} per avere l'inventario uguale su PC e telefono (lo stesso account della Vetrina Merch).</span><button class="btn btn-dark" onclick="Cloud.login()">Accedi con Google</button></div>`;
+}
 const invFind = id => INV.find(c => c.id === id);
 const invPz = cl => cl.items.reduce((a, x) => a + x.qty, 0);
 const dmy = iso => iso ? new Date(iso).toLocaleDateString('it-IT') : '';
@@ -1914,7 +1930,8 @@ function drawInv() {
   if (!cl) {
     const list = INV.filter(c => !q || c.name.toLowerCase().includes(q) || c.items.some(hit)).sort((a, b) => a.name.localeCompare(b.name, 'it'));
     el.innerHTML = `<div class="sec-title" style="margin-top:28px"><h2>Inventario sale mostra</h2><span>${INV.length} ${INV.length === 1 ? 'cliente' : 'clienti'} · ${INV.reduce((a, c) => a + c.items.length, 0)} prodotti</span></div>
-      <p class="pr-intro">I campioni che ogni cliente ha in sala mostra. Si aggiungono dal carrello con “Metti nell'inventario di un cliente”. Restano salvati in questo browser: con “Scarica backup” e “Carica backup” li porti su un altro computer o sul telefono.</p>
+      <p class="pr-intro">I campioni che ogni cliente ha in sala mostra. Si aggiungono dal carrello con “Metti nell'inventario di un cliente”.</p>
+      ${invSyncBar()}
       <div class="inv-tools"><button class="btn btn-dark" onclick="invAddClient()">+ Nuovo cliente</button><button class="btn btn-ghost" onclick="invBackup()" ${INV.length ? '' : 'disabled'}>Scarica backup</button>
         <label class="btn btn-ghost">Carica backup<input type="file" accept=".json,application/json" hidden onchange="invRestore(this)"></label></div>
       ${list.length ? `<div class="inv-grid">${list.map(c => {
@@ -1928,6 +1945,7 @@ function drawInv() {
   const id = cl.id;
   el.innerHTML = `<div style="margin-top:22px"><button class="chip" onclick="go('inventario')">← Tutti i clienti</button></div>
     <div class="sec-title" style="margin-top:14px"><h2>${esc(cl.name)}</h2><span>${cl.items.length} ${cl.items.length === 1 ? 'prodotto' : 'prodotti'} · ${invPz(cl)} pz in sala mostra</span></div>
+    ${window.Cloud && Cloud.info().state === 'on' ? '' : invSyncBar()}
     <div class="inv-tools">
       <button class="btn btn-dark" onclick="invPrint('${id}')" ${cl.items.length ? '' : 'disabled'}>Stampa / PDF</button>
       <button class="btn btn-ghost" onclick="invCopy('${id}')" ${cl.items.length ? '' : 'disabled'}>Copia testo</button>
@@ -2054,7 +2072,8 @@ applyDisc();
 updateCartBtn();
 render();
 </script>
-<script src="proposta.js?v=1796226060"></script>
-<script src="promo-pdf.js?v=1796226060"></script>
+<script src="proposta.js?v=1796226404"></script>
+<script src="cloud.js?v=1796226404"></script>
+<script src="promo-pdf.js?v=1796226404"></script>
 </body>
 </html>
