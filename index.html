@@ -393,6 +393,44 @@ main { max-width: 1480px; margin: 0 auto; padding: 0 28px 80px; }
 .saved-item button { font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 7px; background: var(--bg); }
 .saved-item button:hover { background: var(--bg2); }
 .saved-item button.del { color: var(--red); }
+#sModal { z-index: 115; }   /* sopra il carrello: "Salvati" e "Metti in inventario" si aprono da lì */
+
+/* ── INVENTARIO SALE MOSTRA ─────────────────────────── */
+.inv-tools { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+.inv-tools .btn { height: 36px; padding: 0 14px; font-size: 12.5px; cursor: pointer; }
+.inv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(270px, 100%), 1fr)); gap: 14px; margin-top: 18px; }
+.inv-card { background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 16px; cursor: pointer; transition: transform .2s, box-shadow .2s; }
+.inv-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-hover); }
+.inv-card b { display: block; font-family: var(--font-display); font-size: 17px; font-weight: 800; }
+.inv-card small { display: block; font-size: 12px; color: var(--mid); margin-top: 3px; }
+.inv-th { display: flex; gap: 6px; margin-top: 12px; }
+.inv-th img, .inv-th span { width: 46px; height: 46px; border-radius: 6px; flex-shrink: 0; }
+.inv-th img { object-fit: contain; background: #fff; border: 1px solid var(--bg2); }
+.inv-th span { background: var(--bg); display: flex; align-items: center; justify-content: center; font-size: 11.5px; font-weight: 700; color: var(--mid); }
+.inv-items { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(340px, 100%), 1fr)); gap: 12px; margin-top: 18px; }
+.inv-it { background: var(--white); border-radius: 12px; box-shadow: var(--shadow); padding: 12px; display: flex; gap: 12px; align-items: flex-start; }
+.inv-it > img { width: 76px; height: 76px; object-fit: contain; border: 1px solid var(--bg2); border-radius: 8px; background: #fff; flex-shrink: 0; }
+.inv-it .ii { flex: 1; min-width: 0; }
+.inv-it .ii b { display: block; font-family: var(--font-display); font-size: 14.5px; font-weight: 800; }
+.inv-it .nm { font-size: 12px; color: var(--dark2); line-height: 1.35; }
+.inv-it .mt { font-size: 11px; color: var(--mid); margin-top: 3px; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+.inv-it .mt img { width: 13px; height: 13px; border-radius: 50%; }
+.inv-it .ib { display: flex; align-items: center; gap: 10px; margin-top: 8px; flex-wrap: wrap; font-size: 11px; color: var(--mid); }
+.inv-it .qty { height: 30px; }
+.inv-it .qty button { width: 28px; }
+.inv-it .qty input { width: 34px; font-size: 13px; }
+.inv-empty { margin-top: 18px; background: var(--white); border-radius: var(--radius); box-shadow: var(--shadow); padding: 34px 22px; text-align: center; color: var(--mid); font-size: 13px; line-height: 1.6; }
+.inv-empty b { display: block; color: var(--dark); font-size: 15px; margin-bottom: 4px; }
+.inv-sel { width: 100%; height: 40px; font-size: 13.5px; font-weight: 600; }
+#invNew { margin-top: 8px; }
+.inv-pick { max-height: 290px; overflow: auto; border: 1px solid var(--bg2); border-radius: 8px; }
+.field .inv-pick label { display: flex; align-items: center; gap: 10px; padding: 8px 10px; margin: 0; border-bottom: 1px solid var(--bg2); cursor: pointer;
+  font-size: 12px; letter-spacing: 0; text-transform: none; color: var(--dark2); font-weight: 400; }
+.field .inv-pick input { width: 16px; height: 16px; flex-shrink: 0; accent-color: var(--dark); }
+.inv-pick img { width: 36px; height: 36px; object-fit: contain; flex-shrink: 0; }
+.inv-pick span { flex: 1; min-width: 0; }
+.inv-pick span b { display: block; font-weight: 800; color: var(--dark); }
+.inv-pick em { font-style: normal; font-weight: 700; }
 
 /* ── IMPOSTAZIONI: schede + PROPOSTE ─────────────────────────── */
 .smodal.wide { max-width: 600px; }
@@ -727,6 +765,7 @@ main { max-width: 1480px; margin: 0 auto; padding: 0 28px 80px; }
     <button class="nav-tab" data-nav="">Collezioni</button>
     <button class="nav-tab" data-nav="tutti">Tutti i prodotti</button>
     <button class="nav-tab" data-nav="promo">Promo e netti</button>
+    <button class="nav-tab" data-nav="inventario">Inventario</button>
   </nav>
   <div class="hsearch">
     <svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
@@ -756,8 +795,8 @@ main { max-width: 1480px; margin: 0 auto; padding: 0 28px 80px; }
 <div class="toast" id="toast"></div>
 
 <!-- ?v= cambia a ogni pubblicazione (pubblica.sh): i browser riscaricano il listino aggiornato -->
-<script src="data.js?v=1795433458"></script>
-<script src="promo.js?v=1795433458"></script>
+<script src="data.js?v=1796226060"></script>
+<script src="promo.js?v=1796226060"></script>
 <script>
 'use strict';
 const D = window.FIMA;
@@ -878,11 +917,12 @@ function render() {
     F.fin = ''; F.type = '';
     if (route.startsWith('c=')) { F.q = ''; document.getElementById('q').value = ''; }
   }
-  document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === (route.startsWith('c=') ? '_' : route)));
+  document.querySelectorAll('[data-nav]').forEach(b => b.classList.toggle('active', b.dataset.nav === (route.startsWith('c=') ? '_' : route.startsWith('inventario') ? 'inventario' : route)));
   stopHero();
   if (route.startsWith('c=')) { F.coll = route.slice(2); renderCollection(); }
   else if (route === 'tutti') { F.coll = ''; renderAll(); }
   else if (route === 'promo') renderPromo();
+  else if (route.startsWith('inventario')) renderInv();
   else renderHome();
   window.scrollTo(0, 0);
 }
@@ -907,6 +947,9 @@ function renderHome() {
     h += `<div class="pr-home" onclick="go('promo')"><div class="fl"><span class="pr-flag promo">Promo</span><span class="pr-flag netti">Netti</span></div>
       <div class="tx"><b>Promo e prezzi netti</b><small>${promo.map(g => esc(prTitle(g))).join(' · ')} · ${netti.length} serie a prezzo netto</small></div><span class="arr">→</span></div>`;
   }
+  const invN = INV.reduce((a, c) => a + c.items.length, 0);
+  h += `<div class="pr-home" onclick="go('inventario')"><div class="fl"><span class="pr-flag netti">Inventario</span></div>
+    <div class="tx"><b>Inventario sale mostra</b><small>${INV.length ? `${INV.length} ${INV.length === 1 ? 'cliente' : 'clienti'} · ${invN} prodotti in sala mostra` : 'I campioni che ogni cliente ha in sala mostra'}</small></div><span class="arr">→</span></div>`;
   CAT_ORDER.forEach(cat => {
     const cs = COLS.filter(c => c.k === cat);
     if (!cs.length) return;
@@ -1304,6 +1347,7 @@ function drawCart() {
       <button class="btn btn-ghost" onclick="waOrder()" ${dis}>WhatsApp</button>
       ${m !== 'camp' ? `<button class="btn btn-ghost" onclick="csvOrder()" ${dis}>Excel (CSV)</button>
       <button class="btn btn-red wide" onclick="printOrder()" ${dis}>${m === 'ord' ? 'Ordine con foto, senza prezzi' : 'Preventivo con foto'} · Stampa / PDF</button>` : ''}
+      <button class="btn btn-ghost wide" onclick="openInvAdd()" ${dis} title="I campioni che il cliente ha in sala mostra">Metti nell'inventario di un cliente</button>
       <button class="btn btn-ghost" onclick="saveQuote()" ${dis}>Salva</button>
       <button class="btn btn-ghost" onclick="openSaved()">Salvati</button>
       <button class="btn btn-ghost" style="color:var(--red)" onclick="if(CART.length&&confirm('Svuotare il carrello?')){CART=[];saveCart();drawCart()}">Svuota</button>
@@ -1812,6 +1856,178 @@ async function exportPromoPdf(btn, sel) {
   } finally { btn.disabled = false; lbl.textContent = old; }
 }
 
+// ── INVENTARIO: i campioni che ogni cliente ha in sala mostra ──
+// salvato in questo browser (fima_inv_v1); con "Scarica backup" / "Carica backup" si porta su un altro computer o telefono
+let INV = lsGet('fima_inv_v1', []);
+function saveInv() { lsSet('fima_inv_v1', INV); }
+const invFind = id => INV.find(c => c.id === id);
+const invPz = cl => cl.items.reduce((a, x) => a + x.qty, 0);
+const dmy = iso => iso ? new Date(iso).toLocaleDateString('it-IT') : '';
+function invNew(name) {
+  const cl = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), name, items: [], upd: new Date().toISOString() };
+  INV.push(cl); saveInv();
+  return cl;
+}
+// dal carrello: il cliente (quello scritto nel carrello, se c'è già) e i prodotti da mettere in sala mostra
+function openInvAdd() {
+  if (!CART.length) return;
+  const name = CLIENT.name.trim(), ex = name && INV.find(c => c.name.toLowerCase() === name.toLowerCase());
+  const body = document.getElementById('sModalBody');
+  body.classList.remove('wide');
+  body.innerHTML = `<button class="mclose" onclick="closeSettings()"><svg viewBox="0 0 24 24" fill="none" stroke-width="2.4" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    <h2>Metti in inventario</h2><p class="h">I prodotti scelti entrano nell'inventario del cliente, cioè i campioni che ha in sala mostra. Il carrello resta com'è.</p>
+    <div class="field"><label>Cliente</label><select class="sel inv-sel" id="invCli" onchange="document.getElementById('invNew').style.display=this.value==='__new'?'':'none'">
+      ${INV.map(c => `<option value="${c.id}" ${ex && ex.id === c.id ? 'selected' : ''}>${esc(c.name)} · ${c.items.length} prodotti</option>`).join('')}
+      <option value="__new" ${ex ? '' : 'selected'}>+ Nuovo cliente</option></select>
+      <input id="invNew" placeholder="Nome del cliente" value="${esc(ex ? '' : name)}" style="${ex ? 'display:none' : ''}"></div>
+    <div class="field"><label>Prodotti</label><div class="inv-pick">${CART.map((c, k) => `<label><input type="checkbox" checked data-k="${k}"><img src="${IMG(thumbNow(c.im))}" alt="">
+      <span><b>${esc(c.code)}</b>${esc(fullName(c))}${c.finName ? ' · ' + esc(c.finName) : ''}</span><em>× ${c.qty}</em></label>`).join('')}</div></div>
+    <button class="btn btn-red" style="width:100%" onclick="invAddFromCart()">Aggiungi all'inventario</button>`;
+  document.getElementById('sModal').classList.add('open');
+}
+function invAddFromCart() {
+  let cl;
+  if (document.getElementById('invCli').value === '__new') {
+    const n = document.getElementById('invNew').value.trim();
+    if (!n) { toast('', 'Scrivi il nome del cliente'); document.getElementById('invNew').focus(); return; }
+    cl = INV.find(c => c.name.toLowerCase() === n.toLowerCase()) || invNew(n);
+  } else cl = invFind(document.getElementById('invCli').value);
+  const ks = [...document.querySelectorAll('.inv-pick input:checked')].map(i => +i.dataset.k);
+  if (!cl || !ks.length) return toast('', 'Scegli almeno un prodotto');
+  const now = new Date().toISOString();
+  ks.forEach(k => {
+    const { sc, ...it } = CART[k];   // lo sconto della riga del preventivo non serve
+    const ex = cl.items.find(x => x.code === it.code);
+    if (ex) ex.qty += it.qty; else cl.items.push(Object.assign(it, { d: now }));
+  });
+  cl.upd = now; saveInv(); closeSettings(); closeCart();
+  toast('', `${ks.length} ${ks.length === 1 ? 'prodotto' : 'prodotti'} nell'inventario di <b>${esc(cl.name)}</b>`);
+  go('inventario=' + cl.id);
+}
+function renderInv() { document.getElementById('app').innerHTML = '<div id="invBody"></div>'; drawInv(); }
+function drawInv() {
+  const el = document.getElementById('invBody');
+  if (!el) return;
+  const cl = route.startsWith('inventario=') && invFind(route.slice(11));
+  const q = (F.q || '').toLowerCase();
+  const hit = x => !q || [x.code, fullName(x), x.finName, x.coll, x.var].join(' ').toLowerCase().includes(q) || norm(x.code).includes(norm(q));
+  if (!cl) {
+    const list = INV.filter(c => !q || c.name.toLowerCase().includes(q) || c.items.some(hit)).sort((a, b) => a.name.localeCompare(b.name, 'it'));
+    el.innerHTML = `<div class="sec-title" style="margin-top:28px"><h2>Inventario sale mostra</h2><span>${INV.length} ${INV.length === 1 ? 'cliente' : 'clienti'} · ${INV.reduce((a, c) => a + c.items.length, 0)} prodotti</span></div>
+      <p class="pr-intro">I campioni che ogni cliente ha in sala mostra. Si aggiungono dal carrello con “Metti nell'inventario di un cliente”. Restano salvati in questo browser: con “Scarica backup” e “Carica backup” li porti su un altro computer o sul telefono.</p>
+      <div class="inv-tools"><button class="btn btn-dark" onclick="invAddClient()">+ Nuovo cliente</button><button class="btn btn-ghost" onclick="invBackup()" ${INV.length ? '' : 'disabled'}>Scarica backup</button>
+        <label class="btn btn-ghost">Carica backup<input type="file" accept=".json,application/json" hidden onchange="invRestore(this)"></label></div>
+      ${list.length ? `<div class="inv-grid">${list.map(c => {
+        const n = q ? c.items.filter(hit).length : c.items.length;
+        return `<div class="inv-card" onclick="go('inventario=${c.id}')"><b>${esc(c.name)}</b><small>${q && !c.name.toLowerCase().includes(q) ? n + (n === 1 ? ' trovato · ' : ' trovati · ') : ''}${c.items.length} ${c.items.length === 1 ? 'prodotto' : 'prodotti'} · ${invPz(c)} pz · aggiornato il ${dmy(c.upd)}</small>
+          <div class="inv-th">${c.items.slice(0, 5).map(x => `<img src="${IMG(thumbNow(x.im))}" alt="" loading="lazy">`).join('')}${c.items.length > 5 ? `<span>+${c.items.length - 5}</span>` : ''}</div></div>`;
+      }).join('')}</div>` : `<div class="inv-empty"><b>${INV.length ? 'Nessun cliente trovato' : 'Ancora nessun inventario'}</b>${INV.length ? 'Prova a cambiare la ricerca.' : 'Metti i prodotti nel carrello e premi “Metti nell\'inventario di un cliente”, oppure crea un cliente qui.'}</div>`}`;
+    return;
+  }
+  const items = cl.items.filter(hit).sort((a, b) => (seriesOf(a) || a.coll || '').localeCompare(seriesOf(b) || b.coll || '', 'it') || a.code.localeCompare(b.code));
+  const id = cl.id;
+  el.innerHTML = `<div style="margin-top:22px"><button class="chip" onclick="go('inventario')">← Tutti i clienti</button></div>
+    <div class="sec-title" style="margin-top:14px"><h2>${esc(cl.name)}</h2><span>${cl.items.length} ${cl.items.length === 1 ? 'prodotto' : 'prodotti'} · ${invPz(cl)} pz in sala mostra</span></div>
+    <div class="inv-tools">
+      <button class="btn btn-dark" onclick="invPrint('${id}')" ${cl.items.length ? '' : 'disabled'}>Stampa / PDF</button>
+      <button class="btn btn-ghost" onclick="invCopy('${id}')" ${cl.items.length ? '' : 'disabled'}>Copia testo</button>
+      <button class="btn btn-ghost" onclick="invToCart('${id}')" ${cl.items.length ? '' : 'disabled'} title="Per riordinare o fare un preventivo">Metti nel carrello</button>
+      <button class="btn btn-ghost" onclick="invRename('${id}')">Rinomina</button>
+      <button class="btn btn-ghost" style="color:var(--red)" onclick="invDelClient('${id}')">Elimina cliente</button></div>
+    ${items.length ? `<div class="inv-items">${items.map(x => {
+      const c = JSON.stringify(x.code).replace(/"/g, '&quot;');
+      return `<div class="inv-it"><img src="${IMG(thumbNow(x.im))}" alt="" loading="lazy"><div class="ii">
+        <div class="ci-top"><div><b>${esc(x.code)}</b><div class="nm">${esc(fullName(x))}</div>
+        <div class="mt">${x.fin ? swatch(x.fin) + `<span>${esc(x.fin)} · ${esc(x.finName)}</span>` : ''}${x.var ? `<span>· ${esc(x.var)}</span>` : ''}</div></div>
+        <button class="ci-del" onclick="invDelItem('${id}',${c})" title="Togli dall'inventario"><svg viewBox="0 0 24 24" fill="none" stroke-width="3" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg></button></div>
+        <div class="ib"><div class="qty"><button onclick="invQty('${id}',${c},-1)">−</button><input value="${x.qty}" onchange="invQty('${id}',${c},0,this.value)"><button onclick="invQty('${id}',${c},1)">+</button></div>
+        <span>in sala mostra dal ${dmy(x.d)}</span></div></div></div>`;
+    }).join('')}</div>` : `<div class="inv-empty"><b>${cl.items.length ? 'Nessun prodotto trovato' : 'Inventario vuoto'}</b>${cl.items.length ? 'Prova a cambiare la ricerca.' : 'Dal carrello: “Metti nell\'inventario di un cliente”.'}</div>`}`;
+}
+function invTouch(cl) { cl.upd = new Date().toISOString(); saveInv(); drawInv(); }
+function invQty(id, code, d, val) {
+  const cl = invFind(id), x = cl && cl.items.find(x => x.code === code);
+  if (!x) return;
+  x.qty = Math.max(1, val != null ? parseInt(val) || 1 : x.qty + d);
+  invTouch(cl);
+}
+function invDelItem(id, code) {
+  const cl = invFind(id);
+  if (!cl || !confirm(`Togliere ${code} dall'inventario di ${cl.name}?`)) return;
+  cl.items = cl.items.filter(x => x.code !== code);
+  invTouch(cl);
+}
+function invAddClient() {
+  const n = (prompt('Nome del cliente:') || '').trim();
+  if (!n) return;
+  const cl = INV.find(c => c.name.toLowerCase() === n.toLowerCase()) || invNew(n);
+  go('inventario=' + cl.id);
+}
+function invRename(id) {
+  const cl = invFind(id), n = cl && (prompt('Nuovo nome del cliente:', cl.name) || '').trim();
+  if (n) { cl.name = n; invTouch(cl); }
+}
+function invDelClient(id) {
+  const cl = invFind(id);
+  if (!cl || !confirm(`Eliminare ${cl.name} e il suo inventario (${cl.items.length} prodotti)? Non si può annullare.`)) return;
+  INV = INV.filter(c => c.id !== id); saveInv(); go('inventario');
+}
+const invSorted = cl => [...cl.items].sort((a, b) => (seriesOf(a) || a.coll || '').localeCompare(seriesOf(b) || b.coll || '', 'it') || a.code.localeCompare(b.code));
+function invCopy(id) {
+  const cl = invFind(id);
+  if (!cl) return;
+  const txt = `Inventario sala mostra – ${cl.name}\nAggiornato al ${dmy(cl.upd)}\n\n` + invSorted(cl).map(x => `${fullName(x)}${x.finName ? ' – ' + x.finName : ''} – ${x.code}${x.qty > 1 ? ' x' + x.qty : ''}`).join('\n') + '\n';
+  const done = () => toast('', 'Inventario copiato');
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done));
+  else fallbackCopy(txt, done);
+}
+function invToCart(id) {
+  const cl = invFind(id);
+  if (!cl) return;
+  cl.items.forEach(x => {
+    const { d, ...it } = x, ex = CART.find(c => c.code === it.code && c.np === it.np);
+    if (ex) ex.qty += it.qty; else CART.push(it);
+  });
+  if (!CLIENT.name.trim()) CLIENT.name = cl.name;
+  saveCart(); openCart();
+  toast('', `${cl.items.length} prodotti di ${esc(cl.name)} nel carrello`);
+}
+function invPrint(id) {
+  const cl = invFind(id);
+  if (!cl) return;
+  const abs = p => new URL(IMG(p), location.href).href;
+  const rows = invSorted(cl).map(x => `<tr><td><img src="${abs(thumbNow(x.im))}"></td><td><b>${esc(x.code)}</b><div>${esc(fullName(x))}</div><small>${x.fin ? esc(x.fin + ' ' + x.finName) : ''}${x.var ? ' · ' + esc(x.var) : ''}</small></td><td class="r">${x.qty}</td><td class="r">${dmy(x.d)}</td></tr>`).join('');
+  const w = window.open('', '_blank');
+  w.document.write(`<!doctype html><html><head><meta charset="utf-8"><title>Inventario sala mostra – ${esc(cl.name)}</title><style>
+    body{font-family:Inter,Segoe UI,Arial,sans-serif;color:#111;margin:32px;font-size:12px} h1{font-size:22px;margin:0} .top{display:flex;justify-content:space-between;align-items:flex-end;border-bottom:3px solid #C0102A;padding-bottom:12px;margin-bottom:16px}
+    .mark{background:#C0102A;color:#fff;font-weight:800;padding:8px 10px;border-radius:6px;display:inline-block;margin-right:10px} table{width:100%;border-collapse:collapse} th{text-align:left;font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:#666;border-bottom:1px solid #ccc;padding:6px}
+    td{border-bottom:1px solid #eee;padding:6px;vertical-align:middle} td img{width:64px;height:64px;object-fit:contain} td small{color:#666} .r{text-align:right;white-space:nowrap} .tot{margin-top:12px;text-align:right;font-weight:700} @media print{body{margin:12mm}}</style></head><body>
+    <div class="top"><div style="display:flex;align-items:center"><span class="mark">FIMA</span><div><h1>Inventario sala mostra</h1><div>FIMA Carlo Frattini</div></div></div>
+    <div style="text-align:right"><b>${esc(cl.name)}</b><br>Aggiornato al ${dmy(cl.upd)}</div></div>
+    <table><thead><tr><th></th><th>Articolo</th><th class="r">Pezzi</th><th class="r">In mostra dal</th></tr></thead><tbody>${rows}</tbody></table>
+    <div class="tot">${cl.items.length} prodotti · ${invPz(cl)} pezzi</div>
+    <script>window.onload=()=>setTimeout(()=>window.print(),400)<\/script></body></html>`);
+  w.document.close();
+}
+function invBackup() {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify({ tipo: 'inventario-fima', data: new Date().toISOString(), clienti: INV }, null, 1)], { type: 'application/json' }));
+  a.download = `inventario-fima-${new Date().toISOString().slice(0, 10)}.json`;
+  a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+// backup caricato: i clienti del file prendono il posto di quelli con lo stesso nome, gli altri restano
+function invRestore(inp) {
+  const f = inp.files[0];
+  if (!f) return;
+  f.text().then(t => {
+    const d = JSON.parse(t), list = d && Array.isArray(d.clienti) ? d.clienti.filter(c => c && c.name && Array.isArray(c.items)) : null;
+    if (!list || !list.length) throw new Error('file non valido');
+    if (!confirm(`Caricare ${list.length} ${list.length === 1 ? 'cliente' : 'clienti'} dal backup del ${dmy(d.data)}? Quelli con lo stesso nome vengono sostituiti.`)) return;
+    list.forEach(c => { INV = INV.filter(x => x.name.toLowerCase() !== c.name.toLowerCase() && x.id !== c.id); INV.push(c); });
+    saveInv(); drawInv(); toast('', 'Backup caricato');
+  }).catch(e => toast('', 'Backup non caricato: ' + esc(e.message || e))).finally(() => { inp.value = ''; });
+}
+
 // ── RICERCA ──
 let qT = null;
 document.getElementById('q').addEventListener('input', e => {
@@ -1820,6 +2036,7 @@ document.getElementById('q').addEventListener('input', e => {
     F.q = e.target.value.trim();
     if (route.startsWith('c=') && F.q) { renderGrid(); return; }
     if (route === 'promo') { drawPromo(); return; }
+    if (route.startsWith('inventario')) { drawInv(); return; }
     if (route !== 'tutti') { if (!F.q) return; F.coll = ''; location.hash = '#tutti'; return; }
     const h2 = document.querySelector('.sec-title h2');
     if (h2) h2.textContent = F.q ? 'Risultati per “' + F.q + '”' : 'Tutti i prodotti';
@@ -1837,7 +2054,7 @@ applyDisc();
 updateCartBtn();
 render();
 </script>
-<script src="proposta.js?v=1795433458"></script>
-<script src="promo-pdf.js?v=1795433458"></script>
+<script src="proposta.js?v=1796226060"></script>
+<script src="promo-pdf.js?v=1796226060"></script>
 </body>
 </html>
